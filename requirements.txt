@@ -12,3 +12,4 @@ Pillow==11.3.0
 python-dotenv==1.1.1
 simple-websocket==1.1.0
 pytest==9.1.1
+gunicorn
