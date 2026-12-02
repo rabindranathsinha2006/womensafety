@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Protected Users – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Registered Protected Users</h3>
+  <p class="text-muted small mb-0">Overview of registered women users and emergency contact readiness</p>
+</div>
+
+<div class="sg-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Contact</th>
+          <th>Address</th>
+          <th>Blood Group</th>
+          <th>Trusted Contacts</th>
+          <th>Account</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ u.full_name }}</div>
+            <div class="text-muted">{{ u.email }}</div>
+          </td>
+          <td>{{ u.phone }}</td>
+          <td>{{ u.address }}</td>
+          <td>{{ u.blood_group or '-' }}</td>
+          <td>{{ u.emergency_contacts.count() }}</td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge text-bg-success">Active</span>
+            {% else %}
+              <span class="badge text-bg-danger">Suspended</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin.toggle_active_user', user_id=u.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                {% if u.is_active %}Suspend{% else %}Activate{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

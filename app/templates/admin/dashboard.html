@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Admin Command Center – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Support &amp; Command Center</h3>
+    <p class="text-muted small mb-0">Real-time platform monitoring, responder dispatch, and emergency analytics</p>
+  </div>
+  {% if kpis.pending_volunteers > 0 %}
+  <a href="{{ url_for('admin.volunteers') }}" class="btn btn-sm btn-sg-outline">
+    <i class="bi bi-person-exclamation me-1"></i>{{ kpis.pending_volunteers }} Volunteer(s) Pending Verification
+  </a>
+  {% endif %}
+</div>
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="sg-card p-3 h-100">
+      <div class="small text-muted">Active SOS Alerts</div>
+      <div class="fs-2 fw-bold text-danger">{{ kpis.active_sos }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sg-card p-3 h-100">
+      <div class="small text-muted">Verified Volunteers</div>
+      <div class="fs-2 fw-bold text-sg-purple">{{ kpis.verified_volunteers }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sg-card p-3 h-100">
+      <div class="small text-muted">Avg Response Time</div>
+      <div class="fs-2 fw-bold text-dark">{{ kpis.avg_response_min }} <span class="fs-6 fw-normal text-muted">min</span></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sg-card p-3 h-100">
+      <div class="small text-muted">Protected Users</div>
+      <div class="fs-2 fw-bold text-dark">{{ kpis.total_users }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Map + Chart.js Analytics -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="sg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="fw-bold mb-0">Live Operations Map</h5>
+          <small class="text-muted">Red: Active SOS &bull; Green: Available Verified Volunteers &bull; Purple: Busy</small>
+        </div>
+      </div>
+      <div id="adminCommandMap" class="sg-map"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sg-card p-4 mb-4">
+      <h6 class="fw-bold mb-3">SOS Alert Trend (Last 7 Days)</h6>
+      <div style="height: 165px;">
+        <canvas id="alertsTrendChart"></canvas>
+      </div>
+    </div>
+    <div class="sg-card p-4">
+      <h6 class="fw-bold mb-3">Incident Status Breakdown</h6>
+      <div style="height: 175px;">
+        <canvas id="alertsStatusChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Active Dispatch Queue -->
+<div class="sg-card p-4 mb-4">
+  <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-diamond text-danger me-2"></i>Active SOS Dispatch Queue</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Alert ID</th>
+          <th>User</th>
+          <th>Status</th>
+          <th>Coordinates</th>
+          <th>Assigned Responder</th>
+          <th>Manual Dispatch / Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in active_alerts %}
+        <tr>
+          <td class="fw-bold">{{ a.alert_code }}</td>
+          <td>{{ a.victim.full_name }}<br><span class="text-muted">{{ a.victim.phone }}</span></td>
+          <td><span class="status-badge status-{{ a.status }}">{{ a.status }}</span></td>
+          <td><code>{{ "%.5f, %.5f"|format(a.latitude, a.longitude) }}</code></td>
+          <td>{{ a.assigned_volunteer.full_name if a.assigned_volunteer else 'Unassigned' }}</td>
+          <td>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <select id="assignSelect-{{ a.alert_code }}" class="form-select form-select-sm" style="width: 170px;">
+                <option value="">Assign Volunteer...</option>
+                {% for v in verified_volunteers %}
+                  <option value="{{ v.id }}" {% if a.assigned_volunteer_id == v.id %}selected{% endif %}>
+                    {{ v.full_name }} ({{ v.volunteer_status }})
+                  </option>
+                {% endfor %}
+              </select>
+              <button type="button" class="btn btn-sm btn-sg-primary admin-assign-btn" data-code="{{ a.alert_code }}">Assign</button>
+              <button type="button" class="btn btn-sm btn-outline-success admin-resolve-btn" data-code="{{ a.alert_code }}">Resolve</button>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No active SOS incidents right now.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent Incidents -->
+<div class="sg-card p-4">
+  <h6 class="fw-bold mb-3">Recent Incident Log</h6>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Alert ID</th>
+          <th>User</th>
+          <th>Status</th>
+          <th>Responder</th>
+          <th>Triggered (UTC)</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in recent_alerts %}
+        <tr>
+          <td class="fw-semibold">{{ a.alert_code }}</td>
+          <td>{{ a.victim.full_name }}</td>
+          <td><span class="status-badge status-{{ a.status }}">{{ a.status }}</span></td>
+          <td>{{ a.assigned_volunteer.full_name if a.assigned_volunteer else '-' }}</td>
+          <td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-muted">{{ a.note or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/admin-analytics.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,45 @@
+2026-12-01 22:00:19 | INFO | USER_REGISTERED role=user email=nisha@example.com
+2026-12-01 22:00:21 | INFO | USER_LOGIN role=user email=woman@test.org
+2026-12-01 22:00:21 | INFO | [SHG-20261201-A3750D] SOS_TRIGGERED by Test User: Emergency SOS activated at (28.61390, 77.20900). 1 nearby verified volunteer(s) notified.
+2026-12-01 22:00:21 | INFO | EMAIL_SIMULATED to=vol@test.org subject='[SHEGUARD SOS] Immediate Alert SHG-20261201-A3750D'
+2026-12-01 22:00:21 | INFO | EMAIL_SIMULATED to=father@test.org subject='[URGENT] SHEGUARD SOS from Test User (SHG-20261201-A3750D)'
+2026-12-01 22:00:21 | INFO | USER_LOGOUT role=user email=woman@test.org
+2026-12-01 22:00:22 | INFO | USER_LOGIN role=user email=other@test.org
+2026-12-01 22:00:22 | INFO | USER_LOGOUT role=user email=other@test.org
+2026-12-01 22:00:22 | INFO | USER_LOGIN role=volunteer email=vol@test.org
+2026-12-01 22:00:22 | INFO | [SHG-20261201-A3750D] VOLUNTEER_ACKNOWLEDGED by Test Volunteer: Volunteer Test Volunteer accepted the SOS alert.
+2026-12-01 22:00:22 | INFO | USER_LOGOUT role=volunteer email=vol@test.org
+2026-12-01 22:00:22 | INFO | USER_LOGIN role=user email=woman@test.org
+2026-12-01 22:00:22 | INFO | [SHG-20261201-A3750D] SOS_RESOLVED by Test User: Incident marked safe/resolved. Live location sharing terminated.
+2026-12-01 22:00:22 | INFO | USER_LOGOUT role=user email=woman@test.org
+2026-12-01 22:00:22 | INFO | USER_LOGIN role=volunteer email=vol@test.org
+2026-12-01 22:00:23 | INFO | USER_LOGIN role=admin email=admin@test.org
+2026-12-01 22:00:23 | INFO | [SHG-ADMIN-01] ADMIN_ASSIGNED by Test Admin: Command Center assigned responder Test Volunteer (Verified).
+2026-12-01 22:00:24 | INFO | USER_LOGIN role=user email=photo@test.org
+2026-12-01 22:04:36 | INFO | USER_REGISTERED role=user email=nisha@example.com
+2026-12-01 22:04:37 | INFO | USER_LOGIN role=user email=woman@test.org
+2026-12-01 22:04:37 | INFO | [SHG-20261201-4151CC] SOS_TRIGGERED by Test User: Emergency SOS activated at (28.61390, 77.20900). 1 nearby verified volunteer(s) notified.
+2026-12-01 22:04:37 | INFO | EMAIL_SIMULATED to=vol@test.org subject='[SHEGUARD SOS] Immediate Alert SHG-20261201-4151CC'
+2026-12-01 22:04:37 | INFO | EMAIL_SIMULATED to=father@test.org subject='[URGENT] SHEGUARD SOS from Test User (SHG-20261201-4151CC)'
+2026-12-01 22:04:37 | INFO | USER_LOGOUT role=user email=woman@test.org
+2026-12-01 22:04:37 | INFO | USER_LOGIN role=user email=other@test.org
+2026-12-01 22:04:37 | INFO | USER_LOGOUT role=user email=other@test.org
+2026-12-01 22:04:37 | INFO | USER_LOGIN role=volunteer email=vol@test.org
+2026-12-01 22:04:37 | INFO | [SHG-20261201-4151CC] VOLUNTEER_ACKNOWLEDGED by Test Volunteer: Volunteer Test Volunteer accepted the SOS alert.
+2026-12-01 22:04:37 | INFO | USER_LOGOUT role=volunteer email=vol@test.org
+2026-12-01 22:04:38 | INFO | USER_LOGIN role=user email=woman@test.org
+2026-12-01 22:04:38 | INFO | [SHG-20261201-4151CC] SOS_RESOLVED by Test User: Incident marked safe/resolved. Live location sharing terminated.
+2026-12-01 22:04:38 | INFO | USER_LOGOUT role=user email=woman@test.org
+2026-12-01 22:04:38 | INFO | USER_LOGIN role=volunteer email=vol@test.org
+2026-12-01 22:04:38 | INFO | USER_LOGIN role=admin email=admin@test.org
+2026-12-01 22:04:39 | INFO | [SHG-ADMIN-01] ADMIN_ASSIGNED by Test Admin: Command Center assigned responder Test Volunteer (Verified).
+2026-12-01 22:04:39 | INFO | USER_LOGIN role=user email=photo@test.org
+2026-12-01 22:05:47 | INFO | USER_LOGIN role=user email=ananya@sheguard.org
+2026-12-01 22:05:47 | INFO | USER_LOGOUT role=user email=ananya@sheguard.org
+2026-12-01 22:05:47 | INFO | USER_LOGIN role=volunteer email=kavita.volunteer@sheguard.org
+2026-12-01 22:05:47 | INFO | USER_LOGOUT role=volunteer email=kavita.volunteer@sheguard.org
+2026-12-01 22:05:47 | INFO | USER_LOGIN role=admin email=admin@sheguard.org
+2026-12-01 22:14:22 | INFO | USER_LOGIN role=user email=ananya@sheguard.org
+2026-12-01 22:14:30 | INFO | [SHG-20261201-38A0A2] SOS_TRIGGERED by Ananya Sharma: Emergency SOS activated at (22.08129, 87.33286). 0 nearby verified volunteer(s) notified.
+2026-12-01 22:14:30 | INFO | EMAIL_SIMULATED to=rajesh.family@example.com subject='[URGENT] SHEGUARD SOS from Ananya Sharma (SHG-20261201-38A0A2)'
+2026-12-01 22:14:30 | INFO | EMAIL_SIMULATED to=neha.family@example.com subject='[URGENT] SHEGUARD SOS from Ananya Sharma (SHG-20261201-38A0A2)'

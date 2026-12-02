@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Personal Safety SOS Dashboard – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Personal Safety Command</h3>
+    <p class="text-muted small mb-0">One-tap emergency dispatch with real-time GPS sharing</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span id="gpsStatusBadge" class="badge text-bg-secondary">Initializing GPS...</span>
+    <button id="refreshGpsBtn" type="button" class="btn btn-sm btn-outline-secondary rounded-pill">
+      <i class="bi bi-crosshair me-1"></i>Refresh GPS
+    </button>
+  </div>
+</div>
+
+<!-- Active Emergency Confirmation Banner -->
+<div id="activeEmergencyPanel" class="sg-emergency-banner p-4 mb-4 {% if not active_alert %}d-none{% endif %}">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-7">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+        <h5 class="fw-bold mb-0">EMERGENCY SOS ACTIVATED</h5>
+        <span id="locationSharingBadge" class="badge text-bg-light text-danger">Live Location Sharing ON</span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3 small mb-2">
+        <span>Alert ID: <strong id="activeAlertCode">{{ active_alert.alert_code if active_alert else '-' }}</strong></span>
+        <span>Status: <span id="activeAlertStatus" class="status-badge status-{{ active_alert.status if active_alert else 'ACTIVE' }}">{{ active_alert.status if active_alert else 'ACTIVE' }}</span></span>
+        <span>Triggered: <strong id="activeAlertTime">{{ active_alert.created_at.strftime('%Y-%m-%d %H:%M UTC') if active_alert else '-' }}</strong></span>
+      </div>
+      <div id="assignedResponderBox" class="mt-2"></div>
+    </div>
+    <div class="col-lg-5 text-lg-end">
+      <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+        <button id="resolveSosBtn" type="button" class="btn btn-light fw-bold text-success btn-lg px-3">
+          <i class="bi bi-shield-check me-1"></i>I Am Safe (Resolve)
+        </button>
+        <button id="cancelSosBtn" type="button" class="btn btn-outline-light btn-lg px-3">
+          <i class="bi bi-x-circle me-1"></i>Cancel SOS
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- SOS Trigger Column -->
+  <div class="col-lg-5">
+    <div class="sg-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="fw-bold mb-0">Emergency SOS</h5>
+          <span class="badge bg-sg-pink-soft text-sg-purple" id="nearbyVolunteersCount">Checking nearby...</span>
+        </div>
+        <p class="small text-muted mb-2">
+          Press the SOS button to immediately capture your location and alert nearby verified volunteers and trusted contacts.
+        </p>
+      </div>
+
+      <div class="sg-sos-wrapper">
+        <button id="sosTriggerBtn" type="button" class="sg-sos-btn {% if active_alert %}is-active{% endif %}">
+          <i class="bi bi-exclamation-octagon-fill fs-1 mb-1"></i>
+          <span id="sosBtnLabel" class="fs-3">{% if active_alert %}SOS ACTIVE{% else %}TAP SOS{% endif %}</span>
+          <span id="sosBtnSubLabel" class="small fw-normal opacity-75">
+            {% if active_alert %}{{ active_alert.alert_code }}{% else %}Instant Help &amp; Live GPS{% endif %}
+          </span>
+        </button>
+      </div>
+
+      <div class="mt-2">
+        <label for="sosQuickNote" class="form-label small fw-semibold text-muted">Optional Situation Note</label>
+        <div class="input-group">
+          <input id="sosQuickNote" type="text" class="form-control" maxlength="500"
+                 placeholder="e.g., Need escort at Metro Gate 2"
+                 value="{{ active_alert.note if active_alert and active_alert.note else '' }}">
+          {% if active_alert %}
+          <button id="updateNoteBtn" class="btn btn-outline-secondary" type="button">Update</button>
+          {% endif %}
+        </div>
+        <div class="d-flex justify-content-between small text-muted mt-2">
+          <span>Coordinates: <code id="liveCoordsText">{{ "%.5f, %.5f"|format(current_user.latitude or 28.6139, current_user.longitude or 77.2090) }}</code></span>
+          <span>Contacts: <strong>{{ contacts|length }}</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Map Column -->
+  <div class="col-lg-7">
+    <div class="sg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="fw-bold mb-0">Live Emergency Location Map</h5>
+          <small class="text-muted">Purple/Red: Your position &bull; Green: Nearby verified volunteers</small>
+        </div>
+      </div>
+      <div id="userSafetyMap" class="sg-map"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Timeline, Contacts, and Recent Incidents -->
+<div class="row g-4 mt-1">
+  <div class="col-lg-5">
+    <div class="sg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-person-hearts text-sg-purple me-2"></i>Trusted Emergency Contacts</h6>
+        <a href="{{ url_for('user.profile') }}" class="btn btn-sm btn-sg-outline">Manage</a>
+      </div>
+      {% if contacts %}
+        <ul class="list-group list-group-flush">
+          {% for c in contacts %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold small">
+                {{ c.name }}
+                {% if c.is_primary %}<span class="badge bg-sg-pink-soft text-sg-purple ms-1">Primary</span>{% endif %}
+              </div>
+              <small class="text-muted">{{ c.relationship }} &bull; {{ c.phone }}</small>
+            </div>
+            {% if c.email %}
+              <span class="badge text-bg-light border"><i class="bi bi-envelope-check me-1"></i>Email Alert</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="alert alert-warning small mb-0">
+          No emergency contacts configured yet. <a href="{{ url_for('user.profile') }}" class="fw-semibold">Add trusted contacts now</a>.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-activity text-sg-purple me-2"></i>Live Alert Activity &amp; Recent Alerts</h6>
+        <a href="{{ url_for('user.history') }}" class="small text-sg-purple text-decoration-none fw-semibold">View All &rarr;</a>
+      </div>
+      <ul id="activeAlertTimeline" class="list-group list-group-flush mb-3"></ul>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Alert ID</th>
+              <th>Status</th>
+              <th>Time (UTC)</th>
+              <th>Responder</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in recent_alerts %}
+            <tr>
+              <td class="fw-semibold">{{ a.alert_code }}</td>
+              <td><span class="status-badge status-{{ a.status }}">{{ a.status }}</span></td>
+              <td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ a.assigned_volunteer.full_name if a.assigned_volunteer else 'Unassigned' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No emergency alerts recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.SHEGUARD_USER_CFG = {
+    defaultLat: {{ current_user.latitude or config.get('DEFAULT_FALLBACK_LAT', 28.6139) }},
+    defaultLon: {{ current_user.longitude or config.get('DEFAULT_FALLBACK_LON', 77.2090) }},
+    activeAlert: {{ active_alert.to_dict(include_location=True, include_details=True) | tojson if active_alert else 'null' }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/user-sos.js') }}"></script>
+{% endblock %}

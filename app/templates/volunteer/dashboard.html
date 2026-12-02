@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Volunteer Responder Console – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Volunteer Responder Console</h3>
+    <p class="text-muted small mb-0">
+      {{ current_user.organization or 'SHEGUARD Rapid Responder' }}
+      {% if current_user.badge_number %}&bull; Badge <code>{{ current_user.badge_number }}</code>{% endif %}
+    </p>
+  </div>
+
+  {% if current_user.is_verified %}
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <select id="volunteerStatusSelect" class="form-select form-select-sm" style="width: auto;">
+      <option value="available" {% if current_user.volunteer_status == 'available' %}selected{% endif %}>Available (On Duty)</option>
+      <option value="busy" {% if current_user.volunteer_status == 'busy' %}selected{% endif %}>Busy / Assisting</option>
+      <option value="offline" {% if current_user.volunteer_status == 'offline' %}selected{% endif %}>Offline</option>
+    </select>
+    <button id="syncResponderGpsBtn" type="button" class="btn btn-sm btn-sg-outline">
+      <i class="bi bi-geo-alt me-1"></i>Update My GPS
+    </button>
+  </div>
+  {% endif %}
+</div>
+
+{% if not current_user.is_verified %}
+  <div class="alert alert-warning rounded-4 p-4 mb-4">
+    <h5 class="fw-bold"><i class="bi bi-hourglass-split me-2"></i>Verification Pending</h5>
+    <p class="mb-0 small">
+      Your volunteer responder account is currently awaiting administrator verification. Once approved by the SHEGUARD Command Center, you will receive live SOS alerts and location sharing feeds.
+    </p>
+  </div>
+{% endif %}
+
+<!-- KPI Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sg-card p-3">
+      <div class="small text-muted">Active SOS Nearby</div>
+      <div class="fs-3 fw-bold text-danger" id="openAlertsCountBadge">{{ active_alerts|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sg-card p-3">
+      <div class="small text-muted">Total Incidents Assisted</div>
+      <div class="fs-3 fw-bold text-sg-purple">{{ stats.total_responded }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="sg-card p-3">
+      <div class="small text-muted">Safely Resolved</div>
+      <div class="fs-3 fw-bold text-success">{{ stats.resolved_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sg-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-broadcast text-danger me-2"></i>Live SOS Dispatch Feed</h5>
+        <span class="badge bg-sg-pink-soft text-sg-purple">Real-time Socket.IO</span>
+      </div>
+      <div id="volunteerAlertsFeed"></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sg-card p-4 h-100">
+      <div class="mb-3">
+        <h5 class="fw-bold mb-0">Tactical Response Map</h5>
+        <small class="text-muted">Purple: Your responder position &bull; Red: Active SOS alerts (auto-hidden when closed)</small>
+      </div>
+      <div id="volunteerOpsMap" class="sg-map sg-map-lg"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.SHEGUARD_VOL_CFG = {
+    userId: {{ current_user.id }},
+    lat: {{ current_user.latitude or 28.6258 }},
+    lon: {{ current_user.longitude or 77.2342 }},
+    initialAlerts: {{ active_alerts | tojson }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/volunteer-ops.js') }}"></script>
+{% endblock %}

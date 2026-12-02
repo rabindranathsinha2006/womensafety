@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Personal Safety Profile – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Personal Safety Profile</h3>
+  <p class="text-muted small mb-0">Keep your personal details and trusted emergency contacts accurate for faster response.</p>
+</div>
+
+<div class="row g-4">
+  <!-- Profile Form -->
+  <div class="col-lg-6">
+    <div class="sg-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        {% if current_user.profile_photo %}
+          <img src="{{ url_for('main.uploaded_file', filename=current_user.profile_photo) }}" alt="Profile Photo" class="sg-avatar sg-avatar-lg">
+        {% else %}
+          <div class="sg-avatar sg-avatar-lg">{{ current_user.initials }}</div>
+        {% endif %}
+        <div>
+          <h5 class="fw-bold mb-0">{{ current_user.full_name }}</h5>
+          <small class="text-muted">{{ current_user.email }}</small>
+          <div class="mt-1">
+            <span class="badge bg-sg-pink-soft text-sg-purple">Blood Group: {{ current_user.blood_group or 'Not specified' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data">
+        {{ profile_form.hidden_tag() }}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ profile_form.full_name.label.text }}</label>
+          {{ profile_form.full_name(class="form-control") }}
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">{{ profile_form.phone.label.text }}</label>
+            {{ profile_form.phone(class="form-control") }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">{{ profile_form.blood_group.label.text }}</label>
+            {{ profile_form.blood_group(class="form-select") }}
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ profile_form.address.label.text }}</label>
+          {{ profile_form.address(class="form-control") }}
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">{{ profile_form.profile_photo.label.text }}</label>
+          {{ profile_form.profile_photo(class="form-control") }}
+          <div class="form-text">EXIF/GPS metadata is automatically stripped upon upload for your privacy.</div>
+        </div>
+        <button type="submit" name="submit_profile" value="1" class="btn btn-sg-primary">
+          <i class="bi bi-check2-circle me-1"></i>Save Safety Profile
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Emergency Contacts -->
+  <div class="col-lg-6">
+    <div class="sg-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-person-plus text-sg-purple me-2"></i>Add Trusted Emergency Contact</h5>
+      <form method="POST" action="{{ url_for('user.add_contact') }}">
+        {{ contact_form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">{{ contact_form.name.label.text }}</label>
+            {{ contact_form.name(class="form-control", placeholder="Full name") }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">{{ contact_form.relationship.label.text }}</label>
+            {{ contact_form.relationship(class="form-control", placeholder="Mother, Sister, Friend") }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">{{ contact_form.phone.label.text }}</label>
+            {{ contact_form.phone(class="form-control", placeholder="+91-98XXX-XXXXX") }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">{{ contact_form.email.label.text }}</label>
+            {{ contact_form.email(class="form-control", placeholder="contact@example.com") }}
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              {{ contact_form.is_primary(class="form-check-input") }}
+              <label class="form-check-label small" for="{{ contact_form.is_primary.id }}">{{ contact_form.is_primary.label.text }}</label>
+            </div>
+          </div>
+          <div class="col-12">
+            {{ contact_form.submit(class="btn btn-sg-outline") }}
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="sg-card p-4">
+      <h6 class="fw-bold mb-3">Configured Trusted Contacts ({{ contacts|length }})</h6>
+      {% if contacts %}
+        <div class="list-group list-group-flush">
+          {% for c in contacts %}
+          <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold small">
+                {{ c.name }}
+                {% if c.is_primary %}<span class="badge bg-sg-pink-soft text-sg-purple ms-1">Primary</span>{% endif %}
+              </div>
+              <div class="small text-muted">{{ c.relationship }} &bull; {{ c.phone }} {% if c.email %}&bull; {{ c.email }}{% endif %}</div>
+            </div>
+            <form method="POST" action="{{ url_for('user.delete_contact', contact_id=c.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this contact?')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No emergency contacts added yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

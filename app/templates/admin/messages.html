@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Support Inbox – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Support Contact Inbox</h3>
+  <p class="text-muted small mb-0">Messages submitted via the SHEGUARD public contact form</p>
+</div>
+
+<div class="sg-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>From</th>
+          <th>Subject &amp; Message</th>
+          <th>Received (UTC)</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in messages %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ m.name }}</div>
+            <div class="text-muted">{{ m.email }}</div>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ m.subject }}</div>
+            <div class="text-muted">{{ m.message }}</div>
+          </td>
+          <td>{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <span class="badge {% if m.status == 'NEW' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ m.status }}</span>
+          </td>
+          <td>
+            {% if m.status == 'NEW' %}
+            <form method="POST" action="{{ url_for('admin.mark_message_reviewed', msg_id=m.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-sg-outline">Mark Reviewed</button>
+            </form>
+            {% else %}
+              <span class="text-muted">Done</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No support inquiries received yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

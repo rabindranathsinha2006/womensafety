@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Volunteer Verification – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Volunteer Verification &amp; Roster</h3>
+  <p class="text-muted small mb-0">Approve or suspend volunteer responders before granting live SOS dispatch access</p>
+</div>
+
+<div class="sg-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Responder</th>
+          <th>Organization</th>
+          <th>Phone</th>
+          <th>Radius</th>
+          <th>Duty Status</th>
+          <th>Verification</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in volunteers %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ v.full_name }}</div>
+            <div class="text-muted">{{ v.email }}</div>
+          </td>
+          <td>{{ v.organization or '-' }}</td>
+          <td>{{ v.phone }}</td>
+          <td>{{ v.service_radius_km }} km</td>
+          <td><span class="badge text-bg-light border text-uppercase">{{ v.volunteer_status }}</span></td>
+          <td>
+            {% if v.is_verified %}
+              <span class="badge text-bg-success">Verified</span>
+            {% else %}
+              <span class="badge text-bg-warning">Pending Review</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-2">
+              <form method="POST" action="{{ url_for('admin.toggle_verify_volunteer', user_id=v.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm {% if v.is_verified %}btn-outline-warning{% else %}btn-sg-primary{% endif %}">
+                  {% if v.is_verified %}Revoke{% else %}Verify &amp; Approve{% endif %}
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.toggle_active_user', user_id=v.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm {% if v.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {% if v.is_active %}Suspend{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No volunteers registered.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

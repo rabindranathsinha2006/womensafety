@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Responder History – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Responder Incident Log</h3>
+    <p class="text-muted small mb-0">Alerts you have acknowledged, dispatched to, or resolved</p>
+  </div>
+  <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-sg-primary btn-sm">Back to Console</a>
+</div>
+
+<div class="sg-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Alert ID</th>
+          <th>Protected User</th>
+          <th>Status</th>
+          <th>Triggered (UTC)</th>
+          <th>Resolved (UTC)</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody class="small">
+        {% for a in alerts %}
+        <tr>
+          <td class="fw-bold">{{ a.alert_code }}</td>
+          <td>{{ a.victim.full_name }}<br><span class="text-muted">{{ a.victim.phone }}</span></td>
+          <td><span class="status-badge status-{{ a.status }}">{{ a.status }}</span></td>
+          <td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ a.resolved_at.strftime('%Y-%m-%d %H:%M') if a.resolved_at else '-' }}</td>
+          <td class="text-muted">{{ a.note or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No assigned incidents yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% block title %}Emergency Audit Logs – SHEGUARD{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Emergency Audit &amp; Notification Logs</h3>
+  <p class="text-muted small mb-0">Real-time record of SOS notifications and Python emergency event logging</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sg-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Dispatched Notifications</h5>
+      <div class="table-responsive" style="max-height: 460px;">
+        <table class="table table-sm align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Type</th>
+              <th>Recipient</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for n in notifications %}
+            <tr>
+              <td class="text-uppercase fw-semibold">{{ n.recipient_type }}</td>
+              <td>{{ n.recipient_name }}<br><span class="text-muted">{{ n.recipient_target }}</span></td>
+              <td><code>{{ n.channel }}</code></td>
+              <td><span class="badge text-bg-light border">{{ n.status }}</span></td>
+              <td>{{ n.created_at.strftime('%m-%d %H:%M') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No notifications dispatched yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sg-card p-4 h-100 bg-sg-navy text-white border-0">
+      <h5 class="fw-bold mb-3"><i class="bi bi-terminal me-2 text-warning"></i>sheguard_events.log</h5>
+      <pre class="small mb-0 text-light" style="max-height: 440px; overflow-y: auto; white-space: pre-wrap;">{% if log_lines %}{{ log_lines | join('') }}{% else %}No log entries recorded yet.{% endif %}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

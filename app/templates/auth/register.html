@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Register – SHEGUARD{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="sg-card p-4 p-md-5">
+        <div class="mb-4">
+          <span class="badge bg-sg-pink-soft text-sg-purple px-3 py-2 rounded-pill mb-2">Join SHEGUARD Safety Network</span>
+          <h3 class="fw-bold mb-1">Create Your Account</h3>
+          <p class="text-muted small mb-0">Register for personal emergency protection or apply as a verified volunteer responder.</p>
+        </div>
+
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold small">{{ form.role.label.text }}</label>
+              {{ form.role(class="form-select form-select-lg", id="registerRoleSelect") }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">{{ form.full_name.label.text }}</label>
+              {{ form.full_name(class="form-control", placeholder="Full name") }}
+              {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">{{ form.email.label.text }}</label>
+              {{ form.email(class="form-control", placeholder="email@example.com") }}
+              {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">{{ form.phone.label.text }}</label>
+              {{ form.phone(class="form-control", placeholder="+91-98XXX-XXXXX") }}
+              {% for err in form.phone.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">{{ form.blood_group.label.text }}</label>
+              {{ form.blood_group(class="form-select") }}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold small">{{ form.address.label.text }}</label>
+              {{ form.address(class="form-control", placeholder="Street, Area, City") }}
+              {% for err in form.address.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">{{ form.password.label.text }}</label>
+              {{ form.password(class="form-control", placeholder="Minimum 8 characters") }}
+              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">{{ form.confirm_password.label.text }}</label>
+              {{ form.confirm_password(class="form-control", placeholder="Repeat password") }}
+              {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+
+            <!-- Emergency Contact Section (User) -->
+            <div class="col-12 mt-4" id="emergencyContactSection">
+              <div class="p-3 rounded-4 bg-sg-pink-soft border">
+                <h6 class="fw-bold text-sg-purple mb-2">
+                  <i class="bi bi-person-hearts me-1"></i>Trusted Emergency Contact Details
+                </h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">{{ form.emergency_contact_name.label.text }}</label>
+                    {{ form.emergency_contact_name(class="form-control", placeholder="Parent, spouse, or trusted friend") }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">{{ form.emergency_contact_relation.label.text }}</label>
+                    {{ form.emergency_contact_relation(class="form-control", placeholder="e.g., Mother, Sister, Friend") }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">{{ form.emergency_contact_phone.label.text }}</label>
+                    {{ form.emergency_contact_phone(class="form-control", placeholder="Contact phone number") }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">{{ form.emergency_contact_email.label.text }}</label>
+                    {{ form.emergency_contact_email(class="form-control", placeholder="Contact email for instant SOS alerts") }}
+                    {% for err in form.emergency_contact_email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Volunteer Section -->
+            <div class="col-12 mt-4 d-none" id="volunteerApplicantSection">
+              <div class="p-3 rounded-4 bg-light border">
+                <h6 class="fw-bold text-sg-purple mb-2">
+                  <i class="bi bi-shield-plus me-1"></i>Volunteer Responder Information
+                </h6>
+                <div class="row g-3">
+                  <div class="col-md-8">
+                    <label class="form-label small fw-semibold">{{ form.organization.label.text }}</label>
+                    {{ form.organization(class="form-control", placeholder="NGO, Community Patrol, or Individual Responder") }}
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold">{{ form.service_radius_km.label.text }}</label>
+                    {{ form.service_radius_km(class="form-control") }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 mt-4 d-grid">
+              {{ form.submit(class="btn btn-sg-primary btn-lg") }}
+            </div>
+          </div>
+        </form>
+
+        <p class="text-center small text-muted mt-4 mb-0">
+          Already registered? <a href="{{ url_for('auth.login') }}" class="text-sg-purple fw-semibold text-decoration-none">Sign in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const roleSel = document.getElementById("registerRoleSelect");
+  const ecSec = document.getElementById("emergencyContactSection");
+  const volSec = document.getElementById("volunteerApplicantSection");
+
+  function toggleRoleSections() {
+    if (!roleSel) return;
+    const isVol = roleSel.value === "volunteer";
+    ecSec.classList.toggle("d-none", isVol);
+    volSec.classList.toggle("d-none", !isVol);
+  }
+  if (roleSel) {
+    roleSel.addEventListener("change", toggleRoleSections);
+    toggleRoleSections();
+  }
+</script>
+{% endblock %}
